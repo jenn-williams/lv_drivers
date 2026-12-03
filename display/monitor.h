@@ -54,4 +54,14 @@ void monitor_flush2(lv_disp_drv_t * disp_drv, const lv_area_t * area, lv_color_t
 } /* extern "C" */
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void monitor_sdl_events(void);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif /* MONITOR_H */

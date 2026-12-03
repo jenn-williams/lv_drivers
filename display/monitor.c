@@ -230,6 +230,7 @@ static void sdl_event_handler(lv_task_t * t)
 
     /*Refresh handling*/
     SDL_Event event;
+    #if 0
     while(SDL_PollEvent(&event)) {
 #if USE_MOUSE != 0
         mouse_handler(&event);
@@ -258,11 +259,44 @@ static void sdl_event_handler(lv_task_t * t)
             }
         }
     }
+        #endif
 
     /*Run until quit event not arrives*/
     if(sdl_quit_qry) {
         monitor_sdl_clean_up();
         exit(0);
+    }
+}
+
+void monitor_sdl_events(void) {
+    SDL_Event event;
+    while(SDL_PollEvent(&event)) {
+#if USE_MOUSE != 0
+        mouse_handler(&event);
+#endif
+
+#if USE_MOUSEWHEEL != 0
+        mousewheel_handler(&event);
+#endif
+
+#if USE_KEYBOARD
+        keyboard_handler(&event);
+#endif
+        if((&event)->type == SDL_WINDOWEVENT) {
+            switch((&event)->window.event) {
+#if SDL_VERSION_ATLEAST(2, 0, 5)
+                case SDL_WINDOWEVENT_TAKE_FOCUS:
+#endif
+                case SDL_WINDOWEVENT_EXPOSED:
+                    window_update(&monitor);
+#if MONITOR_DUAL
+                    window_update(&monitor2);
+#endif
+                    break;
+                default:
+                    break;
+            }
+        }
     }
 }
 
